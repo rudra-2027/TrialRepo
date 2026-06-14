@@ -1,0 +1,76 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1200" height="900" viewBox="0 0 1200 900" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title>Project Technical Structure Diagram</title>
+  <desc>Architecture diagram of a MERN-like Vite React client and Express server project.</desc>
+  <style>
+    .box { fill: #f7f9fb; stroke: #3b82f6; stroke-width: 3; rx: 16; ry: 16; }
+    .subbox { fill: #ffffff; stroke: #60a5fa; stroke-width: 2; rx: 10; ry: 10; }
+    .text-title { font: bold 24px Arial, sans-serif; fill: #1f2937; }
+    .text-label { font: 16px Arial, sans-serif; fill: #111827; }
+    .line { stroke: #2563eb; stroke-width: 3; marker-end: url(#arrow); }
+    .section-header { font: bold 18px Arial, sans-serif; fill: #1d4ed8; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="10" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb" />
+    </marker>
+  </defs>
+
+  <rect x="40" y="40" width="1120" height="820" class="box" />
+  <text x="100" y="80" class="text-title">Project Technical Structure</text>
+
+  <!-- Client Section -->
+  <rect x="60" y="120" width="520" height="640" class="subbox" />
+  <text x="80" y="155" class="section-header">client/ (Vite React)</text>
+  <text x="80" y="190" class="text-label">- package.json</text>
+  <text x="80" y="220" class="text-label">- vite.config.js</text>
+  <text x="80" y="250" class="text-label">- index.html</text>
+  <text x="80" y="280" class="text-label">- src/</text>
+  <text x="100" y="310" class="text-label">• main.jsx</text>
+  <text x="100" y="340" class="text-label">• App.jsx</text>
+  <text x="100" y="370" class="text-label">• App.css</text>
+  <text x="100" y="400" class="text-label">• index.css</text>
+  <text x="100" y="430" class="text-label">• components/</text>
+  <text x="120" y="460" class="text-label">• AgentTimeline.jsx</text>
+  <text x="120" y="485" class="text-label">• BrandOverviewCard.jsx</text>
+  <text x="120" y="510" class="text-label">• ColorPaletteCard.jsx</text>
+  <text x="120" y="535" class="text-label">• ConversationPanel.jsx</text>
+  <text x="120" y="560" class="text-label">• Header.jsx</text>
+  <text x="120" y="585" class="text-label">• Hero.jsx</text>
+  <text x="120" y="610" class="text-label">• IdeaInput.jsx</text>
+  <text x="120" y="635" class="text-label">• LoadingScreen.jsx</text>
+  <text x="120" y="660" class="text-label">• LogoPromptCard.jsx</text>
+  <text x="120" y="685" class="text-label">• StrategyCard.jsx</text>
+  <text x="120" y="710" class="text-label">• TypographyCard.jsx</text>
+  <text x="120" y="735" class="text-label">• ValidatorCard.jsx</text>
+  <text x="100" y="765" class="text-label">• pages/</text>
+  <text x="120" y="790" class="text-label">• Home.jsx</text>
+  <text x="100" y="820" class="text-label">• services/api.js</text>
+
+  <!-- Server Section -->
+  <rect x="620" y="120" width="520" height="420" class="subbox" />
+  <text x="640" y="155" class="section-header">server/ (Express Node)</text>
+  <text x="640" y="190" class="text-label">- package.json</text>
+  <text x="640" y="220" class="text-label">- index.js</text>
+  <text x="640" y="250" class="text-label">- Readme.md</text>
+  <text x="640" y="280" class="text-label">- services/</text>
+  <text x="660" y="310" class="text-label">• generateBrand.js</text>
+  <text x="640" y="340" class="text-label">- API endpoints</text>
+  <text x="660" y="370" class="text-label">• POST /api/generate</text>
+  <text x="660" y="395" class="text-label">• GET /api/status</text>
+
+  <!-- Infrastructure / Flow -->
+  <rect x="620" y="560" width="520" height="200" class="subbox" />
+  <text x="640" y="595" class="section-header">Technical Flow</text>
+  <text x="640" y="630" class="text-label">1. React UI collects user input</text>
+  <text x="640" y="660" class="text-label">2. api.js sends request to server</text>
+  <text x="640" y="690" class="text-label">3. index.js routes request to generateBrand.js</text>
+  <text x="640" y="720" class="text-label">4. Server returns design output to client</text>
+  <text x="640" y="750" class="text-label">5. UI renders brand details & visuals</text>
+
+  <!-- Connections -->
+  <path d="M580 420 C620 420 620 420 620 440" class="line" />
+  <path d="M620 440 L620 530" class="line" />
+  <path d="M620 530 C620 550 620 550 660 550" class="line" />
+  <text x="450" y="450" class="text-label">HTTP / REST API</text>
+</svg>

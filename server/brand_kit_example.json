@@ -1,0 +1,38 @@
+{
+  "brand": {
+    "name": "OriginMint",
+    "tagline": "Mint your brand with clarity",
+    "mission": "Help startups find memorable, differentiated brand identities.",
+    "values": ["clarity", "creativity", "trust"]
+  },
+  "visual": {
+    "palette": {
+      "primary": "#0F172A",
+      "accent": "#06B6D4",
+      "muted": "#94A3B8"
+    },
+    "typography": {
+      "primary": "Inter",
+      "secondary": "Merriweather",
+      "scales": {
+        "h1": "48px",
+        "h2": "32px",
+        "body": "16px"
+      }
+    },
+    "logoPrompt": "A modern, minimal geometric mark that suggests minting and origin, with bold wordmark",
+    "logoConcepts": ["geometric mint mark", "monoline M + origin dot", "abstract coin"]
+  },
+  "voice": {
+    "tone": "confident, clear, helpful",
+    "keywords": ["friendly", "expert", "efficient"]
+  },
+  "assets": {
+    "primaryLogo": "assets/logo-primary.svg",
+    "favicon": "assets/favicon.png"
+  },
+  "metadata": {
+    "generatedAt": "2026-06-14T00:00:00Z",
+    "sourceAgents": ["discoveryAgent","strategyAgent","visualIdentityAgent","validatorAgent"]
+  }
+}

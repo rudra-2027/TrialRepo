@@ -1,0 +1,79 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg width="1400" height="950" viewBox="0 0 1400 950" xmlns="http://www.w3.org/2000/svg" role="img" aria-labelledby="title desc">
+  <title>Technical Architecture Diagram</title>
+  <desc>Architecture diagram for a MERN-like Vite React client and Express server project.</desc>
+  <style>
+    .background { fill: #f3f4f6; }
+    .container { fill: #ffffff; stroke: #2563eb; stroke-width: 3; rx: 20; ry: 20; }
+    .subcontainer { fill: #fbfbff; stroke: #60a5fa; stroke-width: 2; rx: 14; ry: 14; }
+    .title { font: bold 28px Inter, Arial, sans-serif; fill: #111827; }
+    .heading { font: bold 20px Inter, Arial, sans-serif; fill: #1d4ed8; }
+    .label { font: 16px Inter, Arial, sans-serif; fill: #1f2937; }
+    .line { stroke: #2563eb; stroke-width: 3; marker-end: url(#arrow); }
+    .dashed { stroke-dasharray: 12 8; }
+  </style>
+  <defs>
+    <marker id="arrow" markerWidth="10" markerHeight="10" refX="9" refY="5" orient="auto" markerUnits="strokeWidth">
+      <path d="M0,0 L10,5 L0,10 Z" fill="#2563eb" />
+    </marker>
+  </defs>
+  <rect width="1400" height="950" class="background" />
+  <text x="60" y="70" class="title">Project Technical Architecture</text>
+  <text x="60" y="110" class="label">React frontend, Express backend, and brand generation service flow.</text>
+
+  <rect x="60" y="150" width="620" height="720" class="container" />
+  <text x="90" y="190" class="heading">Client Layer</text>
+  <text x="90" y="230" class="label">Folder: <tspan font-weight="bold">client/</tspan></text>
+  <rect x="90" y="255" width="560" height="220" class="subcontainer" />
+  <text x="110" y="290" class="label">Vite React App</text>
+  <text x="110" y="320" class="label">• main.jsx</text>
+  <text x="110" y="345" class="label">• App.jsx</text>
+  <text x="110" y="370" class="label">• App.css / index.css</text>
+  <text x="110" y="395" class="label">• index.html</text>
+  <rect x="90" y="495" width="560" height="300" class="subcontainer" />
+  <text x="110" y="530" class="label">Components & Pages</text>
+  <text x="110" y="560" class="label">• Header.jsx</text>
+  <text x="110" y="585" class="label">• Hero.jsx</text>
+  <text x="110" y="610" class="label">• IdeaInput.jsx</text>
+  <text x="110" y="635" class="label">• ConversationPanel.jsx</text>
+  <text x="110" y="660" class="label">• StrategyCard.jsx</text>
+  <text x="110" y="685" class="label">• BrandOverviewCard.jsx</text>
+  <text x="110" y="710" class="label">• pages/Home.jsx</text>
+  <text x="110" y="735" class="label">• services/api.js</text>
+
+  <rect x="740" y="150" width="580" height="340" class="container" />
+  <text x="770" y="190" class="heading">Server Layer</text>
+  <text x="770" y="230" class="label">Folder: <tspan font-weight="bold">server/</tspan></text>
+  <rect x="770" y="255" width="520" height="250" class="subcontainer" />
+  <text x="790" y="290" class="label">Express App</text>
+  <text x="790" y="320" class="label">• index.js</text>
+  <text x="790" y="345" class="label">• package.json</text>
+  <text x="790" y="370" class="label">• Readme.md</text>
+  <text x="790" y="405" class="label">• services/generateBrand.js</text>
+  <text x="790" y="430" class="label">• POST /api/generate</text>
+  <text x="790" y="455" class="label">• GET /api/status</text>
+
+  <rect x="740" y="520" width="580" height="320" class="container" />
+  <text x="770" y="560" class="heading">Architectural Flow</text>
+  <text x="770" y="600" class="label">1. User submits brand request via UI</text>
+  <text x="770" y="630" class="label">2. api.js sends HTTP request to backend</text>
+  <text x="770" y="660" class="label">3. Express route handles request</text>
+  <text x="770" y="690" class="label">4. generateBrand.js creates brand output</text>
+  <text x="770" y="720" class="label">5. Server returns JSON response</text>
+  <text x="770" y="750" class="label">6. React renders brand components</text>
+  <text x="770" y="780" class="label">7. Optional: add auth / database later</text>
+
+  <g>
+    <rect x="320" y="230" width="200" height="120" fill="#eff6ff" stroke="#2563eb" stroke-width="2" rx="16" ry="16" />
+    <text x="340" y="265" class="heading">Browser</text>
+    <text x="340" y="295" class="label">React App runs here</text>
+    <text x="340" y="320" class="label">HTTP requests to server</text>
+  </g>
+
+  <path d="M420 350 L420 460" class="line" />
+  <path d="M420 460 C420 520 770 520 770 520" class="line" />
+  <path d="M770 520 L770 520" class="line" />
+  <text x="470" y="410" class="label">HTTP / REST</text>
+
+  <rect x="100" y="900" width="1200" height="30" fill="none" />
+</svg>
