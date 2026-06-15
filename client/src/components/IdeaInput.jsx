@@ -3,9 +3,9 @@ import { ArrowRight, Zap, BookOpen, Heart, Anchor } from "lucide-react";
 
 export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {
   const suggestions = [
-    { text: "AI-powered fitness coach for busy professionals", icon: <Heart className="h-3.5 w-3.5 text-rose-400" /> },
-    { text: "An AI platform that teaches coding through gamification", icon: <BookOpen className="h-3.5 w-3.5 text-sky-400" /> },
-    { text: "A luxury plant-based meal delivery service for families", icon: <Anchor className="h-3.5 w-3.5 text-amber-400" /> },
+    { text: "AI-powered fitness coach for busy professionals", icon: <Heart className="h-3.5 w-3.5 text-brand-primary" /> },
+    { text: "An AI platform that teaches coding through gamification", icon: <BookOpen className="h-3.5 w-3.5 text-brand-secondary" /> },
+    { text: "A luxury plant-based meal delivery service for families", icon: <Anchor className="h-3.5 w-3.5 text-amber-500" /> },
   ];
 
   const handleKeyDown = (e) => {
@@ -17,9 +17,9 @@ export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {
 
   return (
     <div className="mx-auto max-w-3xl px-4 sm:px-6">
-      <div className="glass-panel rounded-2xl p-6 shadow-xl border border-slate-800">
-        <label htmlFor="startup-idea" className="block text-sm font-semibold text-slate-300 mb-2 flex items-center space-x-1.5">
-          <Zap className="h-4 w-4 text-indigo-400 animate-bounce" />
+      <div className="card-premium rounded-2xl p-6">
+        <label htmlFor="startup-idea" className="block text-sm font-semibold text-brand-text-main mb-2 flex items-center space-x-1.5">
+          <Zap className="h-4 w-4 text-brand-primary animate-pulse" style={{ animationDuration: '3s' }} />
           <span>Define Your Startup Idea</span>
         </label>
         
@@ -30,14 +30,14 @@ export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {
           onChange={(e) => setIdea(e.target.value)}
           onKeyDown={handleKeyDown}
           disabled={loading}
-          className="w-full rounded-xl border border-slate-700 bg-slate-900/60 p-4 text-sm text-slate-100 placeholder-slate-500 focus:border-indigo-500 focus:outline-none focus:ring-1 focus:ring-indigo-500 transition-colors disabled:opacity-50"
+          className="w-full rounded-xl border border-brand-border bg-brand-surface-light/40 p-4 text-sm text-brand-text-main placeholder-brand-text-muted/40 focus:border-brand-primary/50 focus:outline-none focus:ring-1 focus:ring-brand-primary/30 transition-all disabled:opacity-50"
           placeholder="Describe your startup idea in detail..."
         />
         
         <div className="mt-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
           {/* Example Suggestions */}
           <div className="flex flex-col space-y-1.5">
-            <span className="text-xs font-semibold text-slate-500 uppercase tracking-wider">Need inspiration? Try:</span>
+            <span className="text-xs font-semibold text-brand-text-muted uppercase tracking-wider">Need inspiration? Try:</span>
             <div className="flex flex-wrap gap-2">
               {suggestions.map((s, idx) => (
                 <button
@@ -45,7 +45,7 @@ export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {
                   type="button"
                   onClick={() => setIdea(s.text)}
                   disabled={loading}
-                  className="flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-slate-800 bg-slate-900 hover:bg-slate-800 hover:border-slate-700 text-xs text-slate-300 transition duration-200"
+                  className="flex items-center space-x-1 px-3 py-1.5 rounded-lg border border-brand-border bg-brand-surface hover:bg-brand-surface-light text-xs text-brand-text-muted hover:text-brand-text-main transition duration-200 cursor-pointer"
                 >
                   {s.icon}
                   <span className="truncate max-w-[200px] sm:max-w-[300px]">{s.text}</span>
@@ -59,7 +59,7 @@ export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {
             <button
               onClick={onSubmit}
               disabled={!idea.trim() || loading}
-              className="w-full sm:w-auto relative inline-flex items-center justify-center space-x-2 rounded-xl bg-gradient-to-r from-indigo-500 to-violet-600 px-5 py-3 text-sm font-bold text-white shadow-lg shadow-indigo-500/20 hover:from-indigo-600 hover:to-violet-700 hover:shadow-indigo-500/30 active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none"
+              className="w-full sm:w-auto relative inline-flex items-center justify-center space-x-2 rounded-xl btn-primary-warm px-5 py-3 text-sm font-bold text-white shadow-lg active:scale-[0.98] transition-all disabled:opacity-50 disabled:pointer-events-none disabled:shadow-none cursor-pointer"
             >
               {loading ? (
                 <>

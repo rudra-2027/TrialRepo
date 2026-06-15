@@ -13,14 +13,14 @@ export default function ColorPaletteCard({ colors = [] }) {
   };
 
   // Safe check if colors is empty
-  const colorList = (colors.length > 0 ? colors : ["#4F46E5", "#7C3AED", "#0F172A", "#1E293B", "#22C55E"])
+  const colorList = (colors.length > 0 ? colors : ["#D97706", "#F59E0B", "#0F1117", "#171A23", "#F8FAFC"])
     .map((color) => (typeof color === "string" ? color : color?.hex))
     .filter(Boolean);
 
   return (
-    <div className="glass-panel rounded-2xl p-6 border border-slate-800 shadow-xl transition-all duration-300 hover:scale-[1.01] flex flex-col justify-between h-full">
+    <div className="card-premium rounded-2xl p-6 flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center space-x-2 text-indigo-400 font-bold mb-5">
+        <div className="flex items-center space-x-2 text-brand-primary font-bold mb-5">
           <Palette className="h-5 w-5" />
           <span className="text-xs uppercase tracking-wider font-mono">Color Palette</span>
         </div>
@@ -30,7 +30,7 @@ export default function ColorPaletteCard({ colors = [] }) {
           {colorList.map((color, idx) => (
             <div 
               key={idx} 
-              className="flex flex-col items-center p-2 rounded-xl bg-slate-900/50 border border-slate-800 hover:border-slate-700/60 transition group relative"
+              className="flex flex-col items-center p-2 rounded-xl bg-brand-surface-light border border-brand-border hover:border-brand-primary/20 transition group relative"
             >
               {/* Color Block */}
               <div
@@ -39,14 +39,14 @@ export default function ColorPaletteCard({ colors = [] }) {
               />
               
               {/* Hex label */}
-              <span className="text-[10px] font-mono text-slate-400 font-semibold mt-2 select-all">
+              <span className="text-[10px] font-mono text-brand-text-muted font-semibold mt-2 select-all">
                 {color.toUpperCase()}
               </span>
 
               {/* Copy Overlay Button */}
               <button
                 onClick={() => copyToClipboard(color, idx)}
-                className="absolute top-3 right-3 p-1 rounded-md bg-slate-950/80 text-slate-300 hover:text-white border border-slate-800 opacity-0 group-hover:opacity-100 transition-opacity"
+                className="absolute top-3 right-3 p-1 rounded-md bg-brand-surface/95 text-brand-text-main hover:text-white border border-brand-border opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
                 title="Copy Hex Code"
               >
                 {copiedIndex === idx ? (
@@ -59,7 +59,7 @@ export default function ColorPaletteCard({ colors = [] }) {
               {/* Mobile tap copy helper button */}
               <button
                 onClick={() => copyToClipboard(color, idx)}
-                className="mt-1.5 w-full flex items-center justify-center space-x-1 py-1 rounded bg-slate-800 hover:bg-slate-700 border border-slate-700/50 text-[9px] text-slate-300 transition sm:hidden"
+                className="mt-1.5 w-full flex items-center justify-center space-x-1 py-1 rounded bg-brand-surface-light hover:bg-brand-surface border border-brand-border text-[9px] text-brand-text-muted transition sm:hidden cursor-pointer"
               >
                 {copiedIndex === idx ? (
                   <>
@@ -78,7 +78,7 @@ export default function ColorPaletteCard({ colors = [] }) {
         </div>
       </div>
 
-      <div className="mt-5 text-[10px] text-slate-500 font-light flex items-center justify-between">
+      <div className="mt-5 text-[10px] text-brand-text-muted font-light flex items-center justify-between">
         <span>Hover color chips to quickly copy hex codes.</span>
       </div>
     </div>

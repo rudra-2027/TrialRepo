@@ -31,10 +31,10 @@ export default function LogoPromptCard({ logoPrompt }) {
   };
 
   return (
-    <div className="glass-panel rounded-2xl p-6 border border-slate-800 shadow-xl transition-all duration-300 hover:scale-[1.01] flex flex-col justify-between h-full min-h-[360px]">
+    <div className="card-premium rounded-2xl p-6 flex flex-col justify-between h-full min-h-[360px]">
       <div>
         <div className="flex items-center justify-between mb-4">
-          <div className="flex items-center space-x-2 text-indigo-400 font-bold">
+          <div className="flex items-center space-x-2 text-brand-primary font-bold">
             <Image className="h-5 w-5" />
             <span className="text-xs uppercase tracking-wider font-mono">Logo Hub (Groq AI)</span>
           </div>
@@ -42,7 +42,7 @@ export default function LogoPromptCard({ logoPrompt }) {
           {activeTab === "prompt" && (
             <button
               onClick={copyToClipboard}
-              className="flex items-center space-x-1 px-2.5 py-1 text-xs rounded-md bg-slate-900 border border-slate-800 text-slate-300 hover:text-white transition"
+              className="flex items-center space-x-1 px-2.5 py-1 text-xs rounded-md bg-brand-surface-light border border-brand-border text-brand-text-muted hover:text-brand-text-main transition cursor-pointer"
             >
               {copied ? (
                 <>
@@ -63,8 +63,8 @@ export default function LogoPromptCard({ logoPrompt }) {
         <div className="min-h-[190px] flex flex-col justify-center">
           {activeTab === "prompt" ? (
             /* Tab 1: Code prompt box */
-            <div className="relative rounded-xl border border-slate-800 bg-slate-950 p-4 font-mono text-xs text-indigo-200 leading-relaxed max-h-48 overflow-y-auto select-all w-full">
-              <div className="flex items-center space-x-1.5 mb-2 border-b border-slate-900 pb-1.5 text-[10px] text-slate-500 font-semibold uppercase select-none">
+            <div className="relative rounded-xl border border-brand-border bg-brand-surface-light p-4 font-mono text-xs text-brand-text-main leading-relaxed max-h-48 overflow-y-auto select-all w-full">
+              <div className="flex items-center space-x-1.5 mb-2 border-b border-brand-border pb-1.5 text-[10px] text-brand-text-muted font-semibold uppercase select-none">
                 <span className="h-2 w-2 rounded-full bg-red-500" />
                 <span className="h-2 w-2 rounded-full bg-yellow-500" />
                 <span className="h-2 w-2 rounded-full bg-green-500" />
@@ -74,16 +74,16 @@ export default function LogoPromptCard({ logoPrompt }) {
             </div>
           ) : (
             /* Tab 2: Visual image box */
-            <div className="relative rounded-xl border border-slate-850 bg-slate-900 overflow-hidden flex items-center justify-center h-44 w-full">
+            <div className="relative rounded-xl border border-brand-border bg-brand-surface-light overflow-hidden flex items-center justify-center h-44 w-full">
               {!imgLoaded && !imgError && (
-                <div className="absolute inset-0 flex flex-col items-center justify-center bg-slate-950/80 text-slate-400 z-10 space-y-2">
-                  <Loader2 className="h-6 w-6 text-indigo-500 animate-spin" />
-                  <span className="text-[10px] font-mono tracking-widest text-indigo-400">GROQ AI RENDERING...</span>
+                <div className="absolute inset-0 flex flex-col items-center justify-center bg-brand-surface/90 text-brand-text-muted z-10 space-y-2">
+                  <Loader2 className="h-6 w-6 text-brand-primary animate-spin" />
+                  <span className="text-[10px] font-mono tracking-widest text-brand-secondary">GROQ AI RENDERING...</span>
                 </div>
               )}
 
               {imgError && (
-                <div className="absolute inset-0 flex items-center justify-center bg-slate-950 text-xs text-rose-400 p-4 text-center">
+                <div className="absolute inset-0 flex items-center justify-center bg-brand-surface text-xs text-rose-400 p-4 text-center">
                   Failed to render visual. Try toggling back to prompt or check your connection.
                 </div>
               )}
@@ -106,14 +106,14 @@ export default function LogoPromptCard({ logoPrompt }) {
       </div>
 
       {/* Tabs at the bottom */}
-      <div className="mt-5 pt-3 border-t border-slate-900">
-        <div className="flex bg-slate-950 p-1 rounded-lg border border-slate-900">
+      <div className="mt-5 pt-3 border-t border-brand-border">
+        <div className="flex bg-brand-surface-light p-1 rounded-lg border border-brand-border">
           <button
             onClick={() => handleTabChange("prompt")}
-            className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-all ${
+            className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-all cursor-pointer ${
               activeTab === "prompt"
-                ? "bg-indigo-600 text-white shadow-md"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-brand-primary text-white shadow-md"
+                : "text-brand-text-muted hover:text-brand-text-main"
             }`}
           >
             <Code className="h-3.5 w-3.5" />
@@ -122,10 +122,10 @@ export default function LogoPromptCard({ logoPrompt }) {
           
           <button
             onClick={() => handleTabChange("visualize")}
-            className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-all ${
+            className={`flex-1 flex items-center justify-center space-x-1.5 py-1.5 rounded-md text-xs font-semibold tracking-wide transition-all cursor-pointer ${
               activeTab === "visualize"
-                ? "bg-indigo-600 text-white shadow-md"
-                : "text-slate-400 hover:text-slate-200"
+                ? "bg-brand-primary text-white shadow-md"
+                : "text-brand-text-muted hover:text-brand-text-main"
             }`}
           >
             <Eye className="h-3.5 w-3.5" />
