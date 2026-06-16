@@ -1,6 +1,6 @@
 import axios from "axios";
 
-const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://localhost:5000";
+const API_BASE_URL = import.meta.env.VITE_API_BASE_URL || "http://127.0.0.1:5000";
 const GENERATE_BRAND_URL =
   import.meta.env.VITE_API_URL || `${API_BASE_URL.replace(/\/$/, "")}/api/generate-brand`;
 
@@ -25,7 +25,7 @@ export const getAgents = async () => {
  */
 export const generateBrand = async (idea, answers = {}, currentAgent = "", demoMode = false) => {
   if (demoMode) {
-    return simulateAgentResponse(idea, answers, currentAgent);
+    return normalizeWorkflowResponse(await simulateAgentResponse(idea, answers, currentAgent));
   }
 
   try {
@@ -43,14 +43,65 @@ export const generateBrand = async (idea, answers = {}, currentAgent = "", demoM
       throw new Error(response.data.error || "Backend returned an error.");
     }
 
-    return response.data;
+    return normalizeWorkflowResponse(response.data);
   } catch (error) {
     console.warn(
       "Backend API request failed, using client-side multi-agent simulation:",
       error.message
     );
-    return simulateAgentResponse(idea, answers, currentAgent);
+    return normalizeWorkflowResponse(await simulateAgentResponse(idea, answers, currentAgent));
   }
+};
+
+const normalizeWorkflowResponse = (data) => {
+  const normalizedData = {
+    ...data,
+    checkpoints: Array.isArray(data?.checkpoints) ? data.checkpoints : [],
+  };
+
+  if (data?.status !== "completed" || !data.brandData) {
+    return normalizedData;
+  }
+
+  const brandData = data.brandData;
+  const checkpoints = Array.isArray(data.checkpoints)
+    ? data.checkpoints
+    : Array.isArray(brandData.checkpoints)
+      ? brandData.checkpoints
+      : [];
+  const colorPalette = Array.isArray(brandData.colorPalette) ? brandData.colorPalette : [];
+  const colors = Array.isArray(brandData.colors)
+    ? brandData.colors
+    : colorPalette.map((color) => color?.hex).filter(Boolean);
+  const typographyDetails = brandData.typographyDetails || brandData.typography || {};
+  const typography = Array.isArray(brandData.typography)
+    ? brandData.typography
+    : [typographyDetails.headingFont, typographyDetails.bodyFont].filter(Boolean);
+  const brandVoice = Array.isArray(brandData.brandVoice)
+    ? brandData.brandVoice
+    : String(brandData.voice || "")
+        .split(",")
+        .map((item) => item.trim())
+        .filter(Boolean);
+
+  return {
+    ...normalizedData,
+    checkpoints,
+    brandData: {
+      ...brandData,
+      checkpoints,
+      colors,
+      colorPalette,
+      typography,
+      typographyDetails,
+      brandVoice,
+      voice: brandData.voice || brandVoice.join(", "),
+      brandConsistencyScore:
+        Number(brandData.brandConsistencyScore ?? brandData.coherenceScore) || 0,
+      validationReport:
+        brandData.validationReport || brandData.validationSummary || "Brand system generated successfully.",
+    },
+  };
 };
 
 const simulateAgentResponse = async (idea, answers, currentAgent) => {
@@ -61,16 +112,23 @@ const simulateAgentResponse = async (idea, answers, currentAgent) => {
   }
 
   if (currentAgent === "Discovery" && answers.Discovery) {
+    const agentOutputs = generateSimulatedAgentOutputs(idea, answers);
     return needsInput(
       "Strategy",
-      "Should the brand personality feel premium, friendly, innovative, or playful?"
+      "Should the brand personality feel premium, friendly, innovative, or playful?",
+      [createSimulatedCheckpoint("Discovery", agentOutputs.discovery)]
     );
   }
 
   if (currentAgent === "Strategy" && answers.Strategy) {
+    const agentOutputs = generateSimulatedAgentOutputs(idea, answers);
     return needsInput(
       "Visual",
-      "Do you prefer a design style that is modern, futuristic, minimalist, or luxury?"
+      "Do you prefer a design style that is modern, futuristic, minimalist, or luxury?",
+      [
+        createSimulatedCheckpoint("Discovery", agentOutputs.discovery),
+        createSimulatedCheckpoint("Strategy", agentOutputs.strategy),
+      ]
     );
   }
 
@@ -79,6 +137,7 @@ const simulateAgentResponse = async (idea, answers, currentAgent) => {
     return {
       status: "completed",
       agentOutputs,
+      checkpoints: buildSimulatedCheckpoints(agentOutputs),
       brandData: agentOutputs.finalClientData,
     };
   }
@@ -86,10 +145,11 @@ const simulateAgentResponse = async (idea, answers, currentAgent) => {
   return needsInput("Discovery", "Who is your primary target audience for this startup?");
 };
 
-const needsInput = (currentAgent, question) => ({
+const needsInput = (currentAgent, question, checkpoints = []) => ({
   status: "needs_input",
   currentAgent,
   question,
+  checkpoints,
   agent: {
     id: currentAgent.toLowerCase(),
     name: `${currentAgent} Agent`,
@@ -166,7 +226,77 @@ const generateSimulatedAgentOutputs = (idea, answers) => {
       improvementSuggestions: ["Test the tagline with 3-5 target users."],
       finalSummary: finalClientData.validationReport,
     },
+    checkpoints: null,
     finalClientData,
+  };
+};
+
+const buildSimulatedCheckpoints = (agentOutputs) => [
+  createSimulatedCheckpoint("Discovery", agentOutputs.discovery),
+  createSimulatedCheckpoint("Strategy", agentOutputs.strategy),
+  createSimulatedCheckpoint("Visual", agentOutputs.visual),
+  createSimulatedCheckpoint("Validator", agentOutputs.validator),
+  {
+    agent: "Orchestrator",
+    status: "completed",
+    summary: `Composed the final ${agentOutputs.finalClientData.brandName} brand package.`,
+    highlights: [
+      `Mission ready for ${agentOutputs.finalClientData.audience}`,
+      "Positioning and identity merged",
+      `Final score: ${agentOutputs.finalClientData.brandConsistencyScore}/100`,
+    ],
+  },
+];
+
+const createSimulatedCheckpoint = (agentName, output) => {
+  if (agentName === "Discovery") {
+    return {
+      agent: agentName,
+      status: "completed",
+      summary: `Identified ${output.industry} for ${output.targetAudience.primary}.`,
+      highlights: [
+        `Primary audience: ${output.targetAudience.primary}`,
+        `Market position: ${output.marketPosition}`,
+        `Pain point: ${output.customerPainPoints[0]}`,
+      ],
+    };
+  }
+
+  if (agentName === "Strategy") {
+    return {
+      agent: agentName,
+      status: "completed",
+      summary: `Defined a ${output.brandPersonality.join(", ").toLowerCase()} brand strategy.`,
+      highlights: [
+        `Archetype: ${output.brandArchetype}`,
+        `Voice: ${output.brandVoice.join(", ")}`,
+        `Tagline: ${output.tagline}`,
+      ],
+    };
+  }
+
+  if (agentName === "Visual") {
+    return {
+      agent: agentName,
+      status: "completed",
+      summary: `Created ${output.brandName} with a ${output.designStyle.toLowerCase()} visual direction.`,
+      highlights: [
+        `Palette: ${output.colorPalette.map((color) => color.hex).join(", ")}`,
+        `Fonts: ${output.typography.headingFont} + ${output.typography.bodyFont}`,
+        `Logo concept: ${output.logoConcept}`,
+      ],
+    };
+  }
+
+  return {
+    agent: agentName,
+    status: "completed",
+    summary: `${output.status} with a ${output.coherenceScore}/100 coherence score.`,
+    highlights: [
+      `${output.passedChecks.length} checks passed`,
+      output.failedChecks.length ? `${output.failedChecks.length} checks need revision` : "No failed checks",
+      output.improvementSuggestions[0],
+    ],
   };
 };
 

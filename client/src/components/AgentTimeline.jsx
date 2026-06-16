@@ -1,13 +1,11 @@
-import React from "react";
 import { Check, Cpu, Compass, Award, Eye, Settings } from "lucide-react";
 
-export default function AgentTimeline({ currentAgent, answers }) {
+export default function AgentTimeline({ currentAgent, answers = {}, checkpoints = [] }) {
   const steps = [
     {
       id: "Discovery",
       name: "Discovery Agent",
       role: "Audience & Research",
-      desc: "Analyzing target demographics",
       icon: <Compass className="h-5 w-5" />,
       thinkingText: "Discovery Agent is analyzing target demographics...",
     },
@@ -15,7 +13,6 @@ export default function AgentTimeline({ currentAgent, answers }) {
       id: "Strategy",
       name: "Strategy Agent",
       role: "Voice & Positioning",
-      desc: "Defining brand characteristics",
       icon: <Award className="h-5 w-5" />,
       thinkingText: "Strategy Agent is defining positioning and voice...",
     },
@@ -23,7 +20,6 @@ export default function AgentTimeline({ currentAgent, answers }) {
       id: "Visual",
       name: "Visual Agent",
       role: "Palette & Typography",
-      desc: "Generating identity assets",
       icon: <Eye className="h-5 w-5" />,
       thinkingText: "Visual Agent is generating palettes and typography...",
     },
@@ -31,14 +27,13 @@ export default function AgentTimeline({ currentAgent, answers }) {
       id: "Validator",
       name: "Validator Agent",
       role: "Consistency check",
-      desc: "Ensuring alignment rules",
       icon: <Settings className="h-5 w-5" />,
       thinkingText: "Validator Agent is checking visual and conceptual consistency...",
     },
   ];
 
   // Helper to determine status of step
-  const getStepStatus = (stepId, index) => {
+  const getStepStatus = (stepId) => {
     // If brand generation is completed
     if (currentAgent === "completed") {
       return "completed";
@@ -68,6 +63,7 @@ export default function AgentTimeline({ currentAgent, answers }) {
   };
 
   const activeStep = steps.find(s => s.id === currentAgent) || steps[0];
+  const checkpointByAgent = new Map(checkpoints.map((checkpoint) => [checkpoint.agent, checkpoint]));
 
   return (
     <div className="glass-panel rounded-2xl p-6 border border-slate-800 flex flex-col h-full">
@@ -94,11 +90,12 @@ export default function AgentTimeline({ currentAgent, answers }) {
         {/* Continuous timeline line */}
         <div className="absolute left-[18px] top-2 bottom-2 w-0.5 bg-slate-800" />
 
-        {steps.map((step, idx) => {
-          const stepStatus = getStepStatus(step.id, idx);
+        {steps.map((step) => {
+          const stepStatus = getStepStatus(step.id);
           const isCompleted = stepStatus === "completed";
           const isActive = stepStatus === "active";
           const answerVal = answers[step.id];
+          const checkpoint = checkpointByAgent.get(step.id);
 
           return (
             <div key={step.id} className="relative flex items-start space-x-4">
@@ -129,6 +126,17 @@ export default function AgentTimeline({ currentAgent, answers }) {
                   <span className="mt-1 text-[11px] font-mono text-slate-400 bg-slate-900 border border-slate-800 px-2 py-0.5 rounded italic">
                     "{answerVal}"
                   </span>
+                )}
+
+                {checkpoint && (
+                  <div className="mt-2 rounded-lg border border-slate-800 bg-slate-950/60 p-2">
+                    <p className="text-[11px] text-slate-300 leading-snug">{checkpoint.summary}</p>
+                    {(checkpoint.highlights || []).slice(0, 2).map((highlight) => (
+                      <p key={highlight} className="mt-1 text-[10px] text-slate-500 font-mono truncate">
+                        {highlight}
+                      </p>
+                    ))}
+                  </div>
                 )}
 
                 {isActive && currentAgent !== "completed" && (

@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from "react";
+import { useState, useEffect, useRef } from "react";
 import { Send, User, ArrowLeft } from "lucide-react";
 
 export default function ConversationPanel({

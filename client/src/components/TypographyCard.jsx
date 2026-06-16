@@ -1,4 +1,3 @@
-import React from "react";
 import { Type, Eye } from "lucide-react";
 
 export default function TypographyCard({ typography = ["Poppins", "Inter"] }) {

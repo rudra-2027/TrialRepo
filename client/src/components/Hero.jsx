@@ -1,4 +1,3 @@
-import React from "react";
 import { Layers, Shield, Palette, Target } from "lucide-react";
 
 export default function Hero() {

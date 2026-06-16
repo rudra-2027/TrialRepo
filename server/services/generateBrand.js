@@ -31,11 +31,19 @@ async function generateBrandWorkflow({ idea, answers = {}, currentAgent = "" }) 
   }
 
   if (currentAgent === "Discovery" && normalizedAnswers.Discovery) {
-    return needsInput("Strategy");
+    const discovery = runDiscoveryAgent(normalizedIdea, normalizedAnswers);
+
+    return needsInput("Strategy", [createAgentCheckpoint("Discovery", discovery)]);
   }
 
   if (currentAgent === "Strategy" && normalizedAnswers.Strategy) {
-    return needsInput("Visual");
+    const discovery = runDiscoveryAgent(normalizedIdea, normalizedAnswers);
+    const strategy = runStrategyAgent(discovery, normalizedAnswers);
+
+    return needsInput("Visual", [
+      createAgentCheckpoint("Discovery", discovery),
+      createAgentCheckpoint("Strategy", strategy),
+    ]);
   }
 
   if (currentAgent === "Visual" && normalizedAnswers.Visual) {
@@ -44,6 +52,7 @@ async function generateBrandWorkflow({ idea, answers = {}, currentAgent = "" }) 
     return {
       status: "completed",
       agentOutputs,
+      checkpoints: buildAgentCheckpoints(agentOutputs),
       brandData: orchestrateClientBrandData(agentOutputs),
     };
   }
@@ -63,7 +72,7 @@ function getAgentRegistry() {
   }));
 }
 
-function needsInput(agentName) {
+function needsInput(agentName, checkpoints = []) {
   const agentConfig = workflowAgents[agentName] || workflowAgents.Discovery;
   const promptAgent = agents[agentConfig.key];
 
@@ -71,6 +80,7 @@ function needsInput(agentName) {
     status: "needs_input",
     currentAgent: agentName,
     question: agentConfig.question,
+    checkpoints,
     agent: {
       id: promptAgent.id,
       name: promptAgent.name,
@@ -240,6 +250,64 @@ function runOrchestratorAgent(discovery, strategy, visual, validator) {
   };
 }
 
+function buildAgentCheckpoints(agentOutputs) {
+  return [
+    createAgentCheckpoint("Discovery", agentOutputs.discovery),
+    createAgentCheckpoint("Strategy", agentOutputs.strategy),
+    createAgentCheckpoint("Visual", agentOutputs.visual),
+    createAgentCheckpoint("Validator", agentOutputs.validator),
+    createAgentCheckpoint("Orchestrator", agentOutputs.final),
+  ];
+}
+
+function createAgentCheckpoint(agentName, output) {
+  const checkpoint = {
+    agent: agentName,
+    status: "completed",
+    summary: "",
+    highlights: [],
+  };
+
+  if (agentName === "Discovery") {
+    checkpoint.summary = `Identified ${output.industry} for ${output.targetAudience.primary}.`;
+    checkpoint.highlights = [
+      `Primary audience: ${output.targetAudience.primary}`,
+      `Market position: ${output.marketPosition}`,
+      `Pain point: ${output.customerPainPoints[0]}`,
+    ];
+  } else if (agentName === "Strategy") {
+    checkpoint.summary = `Defined a ${output.brandPersonality.join(", ").toLowerCase()} brand strategy.`;
+    checkpoint.highlights = [
+      `Archetype: ${output.brandArchetype}`,
+      `Voice: ${output.brandVoice.join(", ")}`,
+      `Tagline: ${output.tagline}`,
+    ];
+  } else if (agentName === "Visual") {
+    checkpoint.summary = `Created ${output.brandName} with a ${output.designStyle.toLowerCase()} visual direction.`;
+    checkpoint.highlights = [
+      `Palette: ${output.colorPalette.map((color) => color.hex).join(", ")}`,
+      `Fonts: ${output.typography.headingFont} + ${output.typography.bodyFont}`,
+      `Logo concept: ${output.logoConcept}`,
+    ];
+  } else if (agentName === "Validator") {
+    checkpoint.summary = `${output.status} with a ${output.coherenceScore}/100 coherence score.`;
+    checkpoint.highlights = [
+      `${output.passedChecks.length} checks passed`,
+      output.failedChecks.length ? `${output.failedChecks.length} checks need revision` : "No failed checks",
+      output.improvementSuggestions[0],
+    ];
+  } else if (agentName === "Orchestrator") {
+    checkpoint.summary = `Composed the final ${output.brandName} brand package.`;
+    checkpoint.highlights = [
+      `Mission ready for ${output.audience}`,
+      `Positioning and identity merged`,
+      `Final score: ${output.coherenceScore}/100`,
+    ];
+  }
+
+  return checkpoint;
+}
+
 function orchestrateClientBrandData(agentOutputs) {
   const { discovery, strategy, visual, validator, final } = agentOutputs;
   const colors = visual.colorPalette.map((color) => color.hex);
@@ -267,6 +335,7 @@ function orchestrateClientBrandData(agentOutputs) {
     strategy,
     visual,
     validator,
+    checkpoints: buildAgentCheckpoints(agentOutputs),
   };
 }
 

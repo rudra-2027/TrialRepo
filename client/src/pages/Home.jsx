@@ -1,4 +1,4 @@
-import React, { useState, useEffect } from "react";
+import { useState, useEffect } from "react";
 import { generateBrand } from "../services/api";
 import Hero from "../components/Hero";
 import IdeaInput from "../components/IdeaInput";
@@ -15,6 +15,31 @@ import { Download, Share2, RefreshCw, ArrowLeft, Layers } from "lucide-react";
 import { jsPDF } from "jspdf";
 import html2canvas from "html2canvas";
 
+const loadRecentSearches = () => {
+  try {
+    const saved = localStorage.getItem("originMint_brands");
+    const parsed = saved ? JSON.parse(saved) : [];
+    return Array.isArray(parsed) ? parsed : [];
+  } catch (e) {
+    console.error("Failed to parse recent searches", e);
+    return [];
+  }
+};
+
+const mergeCheckpoints = (previous = [], next = []) => {
+  const byAgent = new Map(previous.map((checkpoint) => [checkpoint.agent, checkpoint]));
+  next.forEach((checkpoint) => {
+    if (checkpoint?.agent) byAgent.set(checkpoint.agent, checkpoint);
+  });
+  return Array.from(byAgent.values());
+};
+
+const checkpointMessage = (checkpoint) => ({
+  role: "agent",
+  agent: checkpoint.agent === "Orchestrator" ? "Validator" : checkpoint.agent,
+  text: `Checkpoint saved: ${checkpoint.summary}`,
+});
+
 export default function Home() {
   // Main state hooks
   const [idea, setIdea] = useState("");
@@ -23,26 +48,15 @@ export default function Home() {
   const [question, setQuestion] = useState("");
   const [agentHistory, setAgentHistory] = useState([]);
   const [answers, setAnswers] = useState({});
+  const [agentCheckpoints, setAgentCheckpoints] = useState([]);
   const [brandData, setBrandData] = useState(null);
   const [error, setError] = useState("");
   
   // Theme & Dev flags
   const [demoMode, setDemoMode] = useState(false);
   const [darkMode, setDarkMode] = useState(true);
-  const [recentSearches, setRecentSearches] = useState([]);
+  const [recentSearches, setRecentSearches] = useState(loadRecentSearches);
   const [showShareToast, setShowShareToast] = useState(false);
-
-  // Load recent searches from localStorage
-  useEffect(() => {
-    const saved = localStorage.getItem("originMint_brands");
-    if (saved) {
-      try {
-        setRecentSearches(JSON.parse(saved));
-      } catch (e) {
-        console.error("Failed to parse recent searches", e);
-      }
-    }
-  }, []);
 
   // Update dark mode classes
   useEffect(() => {
@@ -70,6 +84,7 @@ export default function Home() {
   const handleSelectHistoryBrand = (selectedBrand) => {
     setIdea(selectedBrand.idea);
     setAnswers(selectedBrand.answers || {});
+    setAgentCheckpoints(selectedBrand.checkpoints || []);
     setBrandData(selectedBrand);
     setCurrentAgent("completed");
     setQuestion("");
@@ -87,6 +102,18 @@ export default function Home() {
     setAgentHistory(history);
   };
 
+  const applyCheckpoints = (incomingCheckpoints = []) => {
+    if (!incomingCheckpoints.length) return [];
+
+    const knownAgents = new Set(agentCheckpoints.map((checkpoint) => checkpoint.agent));
+    const freshCheckpoints = incomingCheckpoints.filter(
+      (checkpoint) => checkpoint?.agent && !knownAgents.has(checkpoint.agent)
+    );
+
+    setAgentCheckpoints((prev) => mergeCheckpoints(prev, incomingCheckpoints));
+    return freshCheckpoints;
+  };
+
   // Phase 1: Submit Startup Idea
   const handleStartWorkflow = async () => {
     if (!idea.trim()) return;
@@ -94,6 +121,7 @@ export default function Home() {
     setError("");
     setBrandData(null);
     setAnswers({});
+    setAgentCheckpoints([]);
     
     // Add initial user entry to message feed
     setAgentHistory([{ role: "user", text: idea }]);
@@ -102,15 +130,18 @@ export default function Home() {
       const res = await generateBrand(idea, {}, "", demoMode);
       
       if (res.status === "needs_input") {
+        const freshCheckpoints = applyCheckpoints(res.checkpoints);
         setCurrentAgent(res.currentAgent);
         setQuestion(res.question);
         
         // Add Agent question to message feed
         setAgentHistory((prev) => [
           ...prev,
+          ...freshCheckpoints.map(checkpointMessage),
           { role: "agent", agent: res.currentAgent, text: res.question }
         ]);
       } else if (res.status === "completed") {
+        applyCheckpoints(res.checkpoints || res.brandData?.checkpoints);
         // Direct generation completed (unlikely on first request in multi-agent flow, but possible if API skips)
         setBrandData(res.brandData);
         setCurrentAgent("completed");
@@ -141,15 +172,18 @@ export default function Home() {
       const res = await generateBrand(idea, updatedAnswers, currentAgent, demoMode);
 
       if (res.status === "needs_input") {
+        const freshCheckpoints = applyCheckpoints(res.checkpoints);
         setCurrentAgent(res.currentAgent);
         setQuestion(res.question);
         
         // Add next agent's question to chat logs
         setAgentHistory((prev) => [
           ...prev,
+          ...freshCheckpoints.map(checkpointMessage),
           { role: "agent", agent: res.currentAgent, text: res.question }
         ]);
       } else if (res.status === "completed") {
+        const freshCheckpoints = applyCheckpoints(res.checkpoints || res.brandData?.checkpoints);
         // Transition state to Validator for a short visual pause
         setCurrentAgent("Validator");
         setQuestion("");
@@ -164,6 +198,7 @@ export default function Home() {
         // Add final validation check to history logs
         setAgentHistory((prev) => [
           ...prev,
+          ...freshCheckpoints.map(checkpointMessage),
           { 
             role: "agent", 
             agent: "Validator", 
@@ -286,6 +321,7 @@ Generated by OriginMint AI. Define your startup idea and get your brand identity
       // Force visual simulation completion with new values
       const res = await generateBrand(idea, answers, "Visual", demoMode);
       if (res.status === "completed") {
+        applyCheckpoints(res.checkpoints || res.brandData?.checkpoints);
         setBrandData(res.brandData);
         // Update history logs last entry
         setAgentHistory((prev) => {
@@ -312,6 +348,7 @@ Generated by OriginMint AI. Define your startup idea and get your brand identity
     setCurrentAgent("");
     setQuestion("");
     setAgentHistory([]);
+    setAgentCheckpoints([]);
     setError("");
   };
 
@@ -383,6 +420,7 @@ Generated by OriginMint AI. Define your startup idea and get your brand identity
                 <AgentTimeline
                   currentAgent={currentAgent}
                   answers={answers}
+                  checkpoints={agentCheckpoints}
                 />
               </div>
 
@@ -493,6 +531,40 @@ Generated by OriginMint AI. Define your startup idea and get your brand identity
                 <LogoPromptCard logoPrompt={brandData.logoPrompt} />
               </div>
             </div>
+
+            {agentCheckpoints.length > 0 && (
+              <div className="rounded-2xl border border-slate-800 bg-slate-950/30 p-5">
+                <div className="mb-4">
+                  <h3 className="text-sm font-bold text-slate-300 uppercase tracking-wider">Agent Checkpoints</h3>
+                  <p className="text-xs text-slate-500 mt-1 font-light">
+                    Each checkpoint records what an agent decided before the next agent used it.
+                  </p>
+                </div>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-5 gap-3">
+                  {agentCheckpoints.map((checkpoint) => (
+                    <div
+                      key={checkpoint.agent}
+                      className="rounded-xl border border-slate-800 bg-slate-900/50 p-3"
+                    >
+                      <div className="flex items-center justify-between gap-2 mb-2">
+                        <span className="text-xs font-bold text-indigo-300">{checkpoint.agent}</span>
+                        <span className="text-[9px] font-mono text-emerald-400 bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded">
+                          {checkpoint.status || "completed"}
+                        </span>
+                      </div>
+                      <p className="text-xs text-slate-300 leading-relaxed">{checkpoint.summary}</p>
+                      <div className="mt-3 space-y-1.5">
+                        {(checkpoint.highlights || []).slice(0, 3).map((highlight) => (
+                          <p key={highlight} className="text-[10px] text-slate-500 font-mono leading-snug">
+                            {highlight}
+                          </p>
+                        ))}
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+            )}
 
             {/* Conversation Panel shown below final results for judges' proof of multi-agent dialogue */}
             <div className="max-w-4xl mx-auto mt-12 border-t border-slate-900 pt-8">

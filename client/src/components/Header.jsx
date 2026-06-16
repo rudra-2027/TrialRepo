@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import { useState } from "react";
 import { Cpu, History, Moon, Sun } from "lucide-react";
 
 export default function Header({ 

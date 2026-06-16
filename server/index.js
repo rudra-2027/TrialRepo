@@ -7,6 +7,7 @@ dotenv.config();
 
 const app = express();
 const PORT = process.env.PORT || 5000;
+const HOST = process.env.HOST || "127.0.0.1";
 const CLIENT_ORIGIN = process.env.CLIENT_ORIGIN || "http://localhost:5173";
 
 app.use(
@@ -25,6 +26,7 @@ app.get("/", (req, res) => {
       health: "GET /api/health",
       agents: "GET /api/agents",
       brand: "POST /api/generate-brand",
+      baseUrl: `http://${HOST}:${PORT}`,
     },
   });
 });
@@ -33,6 +35,7 @@ app.get("/api/health", (req, res) => {
   res.json({
     ok: true,
     service: "brand-engine",
+    host: HOST,
     port: PORT,
     agents: getAgentRegistry().length,
   });
@@ -76,8 +79,17 @@ app.post("/api/generate-brand", async (req, res) => {
 // Backward-compatible alias for older client experiments.
 app.post("/api/generate", async (req, res) => {
   try {
+    const normalizedIdea = String(req.body?.idea || "").trim();
+
+    if (!normalizedIdea) {
+      return res.status(400).json({
+        status: "error",
+        error: "Startup idea is required.",
+      });
+    }
+
     const result = await generateBrandWorkflow({
-      idea: String(req.body?.idea || "").trim(),
+      idea: normalizedIdea,
       answers: req.body?.answers || {},
       currentAgent: req.body?.currentAgent || "",
     });
@@ -89,6 +101,11 @@ app.post("/api/generate", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log(`OriginMint AI backend running on http://localhost:${PORT}`);
+const server = app.listen(PORT, HOST, () => {
+  console.log(`OriginMint AI backend running on http://${HOST}:${PORT}`);
+});
+
+server.on("error", (error) => {
+  console.error(`Failed to start backend on ${HOST}:${PORT}:`, error.message);
+  process.exitCode = 1;
 });

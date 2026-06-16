@@ -1,4 +1,3 @@
-import React from "react";
 import { ArrowRight, Zap, BookOpen, Heart, Anchor } from "lucide-react";
 
 export default function IdeaInput({ idea, setIdea, onSubmit, loading }) {

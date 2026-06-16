@@ -1,4 +1,3 @@
-import React from "react";
 import { TrendingUp, CheckCircle } from "lucide-react";
 
 export default function StrategyCard({ voice, positioning, consistencyScore = 95 }) {

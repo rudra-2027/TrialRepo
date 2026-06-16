@@ -1,20 +1,16 @@
-import React from "react";
 import { Shield, AlertTriangle, CheckCircle2, XCircle } from "lucide-react";
 
 export default function ValidatorCard({ validationReport, consistencyScore = 95 }) {
   // Determine validation status based on consistency score
-  let status = "success"; // success, warning, failed
   let statusText = "PASS / BRAND ALIGNED";
   let statusColor = "text-emerald-400 bg-emerald-500/10 border-emerald-500/20";
   let Icon = CheckCircle2;
 
   if (consistencyScore < 85) {
-    status = "failed";
     statusText = "FAIL / INCONSISTENT";
     statusColor = "text-rose-400 bg-rose-500/10 border-rose-500/20";
     Icon = XCircle;
   } else if (consistencyScore < 90) {
-    status = "warning";
     statusText = "WARNING / ALIGNMENT ISSUES";
     statusColor = "text-amber-400 bg-amber-500/10 border-amber-500/20";
     Icon = AlertTriangle;
