@@ -2,34 +2,34 @@ import { Layers, Shield, Palette, Target } from "lucide-react";
 
 export default function Hero() {
   const agents = [
-    { icon: <Layers className="text-cyan-400" />, label: "Discovery Agent", desc: "Audience Profiling" },
-    { icon: <Target className="text-indigo-400" />, label: "Strategy Agent", desc: "Voice & Positioning" },
-    { icon: <Palette className="text-pink-400" />, label: "Visual Agent", desc: "Colors & Typography" },
-    { icon: <Shield className="text-emerald-400" />, label: "Validator Agent", desc: "Consistency Report" },
+    { icon: <Layers className="text-brand-secondary" />, label: "Discovery Agent", desc: "Audience Profiling" },
+    { icon: <Target className="text-brand-primary" />, label: "Strategy Agent", desc: "Voice & Positioning" },
+    { icon: <Palette className="text-brand-secondary" />, label: "Visual Agent", desc: "Colors & Typography" },
+    { icon: <Shield className="text-brand-primary" />, label: "Validator Agent", desc: "Consistency Report" },
   ];
 
   return (
     <div className="relative overflow-hidden pt-12 pb-8 text-center">
       {/* Decorative Blur Spheres */}
-      <div className="absolute top-0 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-indigo-600/10 blur-[80px]" />
-      <div className="absolute top-10 left-1/3 -z-10 h-48 w-48 rounded-full bg-violet-600/10 blur-[60px]" />
+      <div className="absolute top-0 left-1/2 -z-10 h-72 w-72 -translate-x-1/2 rounded-full bg-brand-primary/5 blur-[80px]" />
+      <div className="absolute top-10 left-1/3 -z-10 h-48 w-48 rounded-full bg-brand-secondary/4 blur-[60px]" />
 
       {/* Modern Badge */}
-      <div className="inline-flex items-center space-x-2 rounded-full border border-indigo-500/20 bg-indigo-500/5 px-3 py-1 text-xs text-indigo-300 backdrop-blur-sm transition-all hover:bg-indigo-500/10 cursor-default mb-6">
-        <span className="flex h-2 w-2 rounded-full bg-indigo-400 animate-ping" />
+      <div className="inline-flex items-center space-x-2 rounded-full border border-brand-primary/20 bg-brand-primary/5 px-3 py-1 text-xs text-brand-secondary backdrop-blur-sm transition-all hover:bg-brand-primary/10 cursor-default mb-6">
+        <span className="flex h-2 w-2 rounded-full bg-brand-secondary animate-ping" />
         <span className="font-semibold tracking-wide uppercase">Buildathon Edition v2.0</span>
       </div>
 
       {/* Titles */}
-      <h2 className="mx-auto max-w-4xl text-4xl font-outfit font-extrabold tracking-tight sm:text-6xl text-slate-50">
-        OriginMint <span className="bg-gradient-to-r from-indigo-500 via-violet-500 to-emerald-500 bg-clip-text text-transparent">AI</span>
+      <h2 className="mx-auto max-w-4xl text-4xl font-jakarta font-extrabold tracking-tight sm:text-6xl text-brand-text-main">
+        OriginMint <span className="hero-gradient-text">AI</span>
       </h2>
-      <p className="mx-auto mt-4 max-w-2xl text-xl sm:text-2xl font-outfit font-bold tracking-tight text-indigo-200/90">
+      <p className="mx-auto mt-4 max-w-2xl text-xl sm:text-2xl font-jakarta font-bold tracking-tight text-brand-secondary/90">
         Turn Your Startup Idea Into A Complete Brand Identity
       </p>
       
       {/* Description */}
-      <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-slate-400 leading-relaxed font-light">
+      <p className="mx-auto mt-3 max-w-xl text-sm sm:text-base text-brand-text-muted leading-relaxed font-light">
         Deploy a collaborative team of intelligent AI Agents that ask context-aware questions, shape positioning, design typography and palettes, and validate compliance in real-time.
       </p>
 
@@ -38,14 +38,14 @@ export default function Hero() {
         {agents.map((agent, i) => (
           <div 
             key={i} 
-            className="flex items-center space-x-3 rounded-xl border border-slate-800/80 bg-slate-900/40 p-3 backdrop-blur-sm transition-all duration-300 hover:border-slate-700/60 hover:bg-slate-900/60 text-left"
+            className="flex items-center space-x-3 rounded-xl border border-brand-border bg-brand-surface/60 p-3 backdrop-blur-sm transition-all duration-300 hover:border-brand-primary/20 hover:bg-brand-surface text-left hover:translate-y-[-2px]"
           >
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-slate-800 text-lg flex items-center justify-center">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-brand-surface-light text-lg flex items-center justify-center">
               {agent.icon}
             </div>
             <div>
-              <h4 className="text-xs font-semibold text-slate-300">{agent.label}</h4>
-              <p className="text-[10px] text-slate-500">{agent.desc}</p>
+              <h4 className="text-xs font-semibold text-brand-text-main">{agent.label}</h4>
+              <p className="text-[10px] text-brand-text-muted">{agent.desc}</p>
             </div>
           </div>
         ))}

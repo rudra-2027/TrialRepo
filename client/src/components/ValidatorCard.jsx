@@ -19,9 +19,9 @@ export default function ValidatorCard({ validationReport, consistencyScore = 95 
   const defaultReport = "All branding elements are consistent.";
 
   return (
-    <div className="glass-panel rounded-2xl p-6 border border-slate-800 shadow-xl transition-all duration-300 hover:scale-[1.01] flex flex-col justify-between h-full">
+    <div className="card-premium rounded-2xl p-6 flex flex-col justify-between h-full">
       <div>
-        <div className="flex items-center space-x-2 text-indigo-400 font-bold mb-4">
+        <div className="flex items-center space-x-2 text-brand-primary font-bold mb-4">
           <Shield className="h-5 w-5" />
           <span className="text-xs uppercase tracking-wider font-mono">Validator Agent Audit</span>
         </div>
@@ -30,23 +30,23 @@ export default function ValidatorCard({ validationReport, consistencyScore = 95 
         <div className={`flex items-center space-x-2.5 px-3 py-2.5 rounded-xl border ${statusColor} mb-4`}>
           <Icon className="h-5 w-5 shrink-0" />
           <div className="flex-1 min-w-0">
-            <span className="text-[9px] uppercase tracking-wider font-bold block text-slate-400">Security & Alignment Status</span>
+            <span className="text-[9px] uppercase tracking-wider font-bold block text-brand-text-muted">Security & Alignment Status</span>
             <span className="text-xs font-bold font-mono tracking-wide">{statusText}</span>
           </div>
         </div>
 
         {/* Report text */}
         <div>
-          <span className="text-xs text-slate-500 font-medium uppercase tracking-wider block mb-1">Audit Findings</span>
-          <p className="text-xs text-slate-300 leading-relaxed font-light font-mono bg-slate-950 p-3 rounded-lg border border-slate-900">
+          <span className="text-xs text-brand-text-muted font-medium uppercase tracking-wider block mb-1">Audit Findings</span>
+          <p className="text-xs text-brand-text-muted leading-relaxed font-light font-mono bg-brand-surface-light p-3 rounded-lg border border-brand-border">
             {validationReport || defaultReport}
           </p>
         </div>
       </div>
 
-      <div className="mt-4 pt-3 border-t border-slate-900 flex justify-between items-center text-[10px] text-slate-500">
+      <div className="mt-4 pt-3 border-t border-brand-border flex justify-between items-center text-[10px] text-brand-text-muted">
         <span className="font-light">Validated across 24 checkpoints.</span>
-        <span className="font-semibold text-emerald-500/90 font-mono">100% Audited</span>
+        <span className="font-semibold text-brand-secondary font-mono">100% Audited</span>
       </div>
     </div>
   );
